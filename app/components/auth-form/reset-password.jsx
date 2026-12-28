@@ -30,7 +30,8 @@ function ResetPassword({ activationToken, returnTo, onExpired }) {
     e.preventDefault()
     setInfoMessage('')
     setFormError('')
-    if (!resetKey || resetKey === '') {
+    const key = resetKey.trim()
+    if (!key) {
       setInfoMessage('')
       setFormError(MISSING_RESET_KEY)
       return
@@ -46,7 +47,7 @@ function ResetPassword({ activationToken, returnTo, onExpired }) {
       return
     }
     setInfoMessage('One moment...')
-    window.socket.emit('reset-password', token, resetKey, newPassword, response => {
+    window.socket.emit('reset-password', token, key, newPassword, response => {
       if (!response?.success) {
         console.error('Error resetting password: ', response?.code)
         // the host page can offer to send a new email; without it, show the server's message here
@@ -90,7 +91,7 @@ function ResetPassword({ activationToken, returnTo, onExpired }) {
   }
 
   const isResetButtonActive = () => {
-    return resetKey !== '' && newPassword !== '' && confirmPassword !== '' && newPassword === confirmPassword
+    return resetKey.trim() !== '' && newPassword !== '' && confirmPassword !== '' && newPassword === confirmPassword
   }
 
   return (
